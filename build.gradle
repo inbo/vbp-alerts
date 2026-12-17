@@ -74,7 +74,7 @@ configurations {
         resolutionStrategy.eachDependency { DependencyResolveDetails details ->
             if (details.requested.group == 'org.grails' &&
                     details.requested.name == 'grails-bootstrap') {
-                details.useTarget('org.apache.grails.bootstrap:grails-bootstrap:7.1.1')
+                details.useTarget('org.apache.grails.bootstrap:grails-bootstrap:7.2.5')
             }
             // Some ALA/Grails 6-era transitive deps still request org.codehaus.groovy:*.
             // Force them onto Groovy 4 (org.apache.groovy) to avoid module version conflicts.
@@ -82,6 +82,18 @@ configurations {
             if (details.requested.group == 'org.codehaus.groovy' && details.requested.name != 'groovy-bom') {
                 details.useTarget("org.apache.groovy:${details.requested.name}:${groovyVersion}")
             }
+            // Versions with known CVEs that the ALA plugins still pull in, drop entries once the plugins catch up
+            def fixed = [
+                'org.bouncycastle:bcprov-jdk15on': 'org.bouncycastle:bcprov-jdk18on:1.87',
+                'org.bouncycastle:bcpkix-jdk15on': 'org.bouncycastle:bcpkix-jdk18on:1.87',
+                'org.bouncycastle:bcutil-jdk15on': 'org.bouncycastle:bcutil-jdk18on:1.87',
+                'org.bouncycastle:bcprov-jdk18on': 'org.bouncycastle:bcprov-jdk18on:1.87',
+                'com.squareup.okhttp3:okhttp'    : 'com.squareup.okhttp3:okhttp:4.12.0',
+                'commons-beanutils:commons-beanutils': 'commons-beanutils:commons-beanutils:1.11.0',
+                'xerces:xercesImpl'              : 'xerces:xercesImpl:2.12.2',
+                'com.sun.mail:jakarta.mail'      : 'com.sun.mail:jakarta.mail:2.0.2',
+            ]["${details.requested.group}:${details.requested.name}".toString()]
+            if (fixed) details.useTarget(fixed)
             if (details.requested.group == 'org.apache.groovy') {
                 details.useVersion(groovyVersion)
             }
@@ -103,7 +115,7 @@ dependencies {
         exclude group: 'org.codehaus.groovy'
     }
 
-    // ── Grails 7.1.1 BOM (must be first) ──────────────────────────────────
+    // ── Grails 7.2.5 BOM (must be first) ──────────────────────────────────
     implementation platform("org.apache.grails:grails-bom:$grailsVersion")
 
     // ── Core Grails 7 (versions managed by BOM) ───────────────────────────
@@ -168,10 +180,10 @@ dependencies {
 
 
     // ── Utilities ──────────────────────────────────────────────────────────
-    implementation "org.apache.commons:commons-lang3:3.14.0"
+    implementation "org.apache.commons:commons-lang3:3.20.0"
     implementation 'commons-io:commons-io:2.17.0'
     implementation 'org.apache.commons:commons-csv:1.12.0'
-    implementation 'com.jayway.jsonpath:json-path:2.7.0'
+    implementation 'com.jayway.jsonpath:json-path:2.10.0'
     implementation "org.apache.httpcomponents:httpcore:4.4.16"
 
     // ── Asset Pipeline ─────────────────────────────────────────────────────
